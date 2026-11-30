@@ -12,9 +12,8 @@ import { Watcher } from './Watcher';
 
 export function EstateExperience() {
   const [state, dispatch] = useReducer(estateReducer, undefined, createInitialState);
-  // Muted by default until visitor explicitly activates sound via control toggle
+  // Effects are always on; sound remains independently user-controllable.
   const [soundEnabled, setSoundEnabled] = useState(false);
-  const [calmMode, setCalmMode] = useState(false);
   const [pathname, setPathname] = useState('');
   const [visitCount, setVisitCount] = useState(0);
   const [mounted, setMounted] = useState(false);
@@ -24,11 +23,6 @@ export function EstateExperience() {
   useEffect(() => {
     setMounted(true);
     setPathname(window.location.pathname);
-
-    const mql = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (mql.matches) {
-      setCalmMode(true);
-    }
 
     const count = incrementVisit();
     setVisitCount(count);
@@ -78,10 +72,6 @@ export function EstateExperience() {
     }
   }, [soundEnabled]);
 
-  const handleCalmToggle = useCallback(() => {
-    setCalmMode((prev) => !prev);
-  }, []);
-
   const handleReset = useCallback(() => {
     getAudioController().resetSequenceLatches();
     getAudioController().stopAll();
@@ -110,7 +100,7 @@ export function EstateExperience() {
             pathname={pathname}
             visitCount={visitCount}
             memory={memory}
-            calmMode={calmMode}
+            calmMode={false}
             soundEnabled={soundEnabled}
             onTapBulb={() => dispatch({ type: 'TAP_BULB' })}
             onResetBulb={() => dispatch({ type: 'RESET_BULB' })}
@@ -120,7 +110,7 @@ export function EstateExperience() {
       case 'BURNOUT':
         return (
           <BurnoutTransition
-            calmMode={calmMode}
+            calmMode={false}
             soundEnabled={soundEnabled}
             onComplete={() => dispatch({ type: 'BURNOUT_COMPLETE' })}
           />
@@ -138,7 +128,7 @@ export function EstateExperience() {
         return (
           <Watcher
             anomalyIndex={state.watcherAnomalyIndex}
-            calmMode={calmMode}
+            calmMode={false}
             soundEnabled={soundEnabled}
             onToggleSound={handleSoundToggle}
           />
@@ -149,12 +139,10 @@ export function EstateExperience() {
   };
 
   return (
-    <div className={calmMode ? 'calm-mode' : ''}>
+    <div>
       <PersistentControls
         soundEnabled={soundEnabled}
-        calmMode={calmMode}
         onSoundToggle={handleSoundToggle}
-        onCalmToggle={handleCalmToggle}
         onReset={handleReset}
         showReset={state.scene !== 'DARK_ROOM'}
       />
