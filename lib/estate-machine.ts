@@ -11,13 +11,16 @@ export type KeeperChoice = 'MERCY' | 'DEFIANCE' | null;
 
 export interface EstateState {
   scene: SceneId;
-  bulbCharge: number; // 0-100, increments of 10
+  bulbCharge: number; // 0-100, reaches 100 in 6 taps
   keeperChoice: KeeperChoice;
   watcherAnomalyIndex: number; // which portrait is the anomaly (0-3)
   watcherAttempts: number;
   feedback: string;
   feedbackType: 'info' | 'error' | 'success';
 }
+
+const BULB_TAPS_TO_BURNOUT = 6;
+const BULB_CHARGE_STEP = Math.ceil(100 / BULB_TAPS_TO_BURNOUT);
 
 export type EstateAction =
   | { type: 'TAP_BULB' }
@@ -44,7 +47,7 @@ export function estateReducer(state: EstateState, action: EstateAction): EstateS
   switch (action.type) {
     case 'TAP_BULB': {
       if (state.scene !== 'DARK_ROOM') return state;
-      const next = Math.min(state.bulbCharge + 10, 100);
+      const next = Math.min(state.bulbCharge + BULB_CHARGE_STEP, 100);
       if (next >= 100) {
         return {
           ...state,

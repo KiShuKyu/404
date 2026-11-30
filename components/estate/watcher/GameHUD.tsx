@@ -179,6 +179,7 @@ export function GameHUD({
             type="button"
             className="watcher-hud-chip"
             onClick={onToggleSound}
+            data-sound-toggle="true"
             aria-label={soundEnabled ? 'Mute sound' : 'Unmute sound'}
           >
             {soundEnabled ? 'Mute' : 'Unmute'}
@@ -292,7 +293,7 @@ export function GameHUD({
               <button type="button" className="watcher-btn-primary" onClick={onEnterRoom}>
                 Enter Room
               </button>
-              <button type="button" className="watcher-btn-ghost" onClick={onToggleSound}>
+              <button type="button" className="watcher-btn-ghost" onClick={onToggleSound} data-sound-toggle="true">
                 Audio: {soundEnabled ? 'Unmuted' : 'Muted'}
               </button>
             </div>
@@ -321,7 +322,7 @@ export function GameHUD({
               <button type="button" className="watcher-btn-primary" onClick={onResume}>
                 Resume Room
               </button>
-              <button type="button" className="watcher-btn-ghost" onClick={onToggleSound}>
+              <button type="button" className="watcher-btn-ghost" onClick={onToggleSound} data-sound-toggle="true">
                 Audio: {soundEnabled ? 'Unmuted' : 'Muted'}
               </button>
               <button type="button" className="watcher-btn-ghost" onClick={onToggleHeadBob}>

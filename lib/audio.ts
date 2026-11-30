@@ -27,11 +27,12 @@ class EstateAudioController implements AudioController {
   private whySoSerious: HTMLAudioElement | null = null;
   private scream: HTMLAudioElement | null = null;
 
-  public isEnabled = false;
+  public isEnabled = true;
   private preloaded = false;
   private ambienceWanted = false;
   private whySoSeriousPlayed = false;
   private screamPlayed = false;
+  private unlockAttached = false;
 
   private ensureElements(): void {
     if (typeof window === 'undefined' || typeof Audio === 'undefined') return;
@@ -71,6 +72,37 @@ class EstateAudioController implements AudioController {
     }
   }
 
+  private handleGestureUnlock = (event: Event): void => {
+    const target = event.target;
+    if (target instanceof Element && target.closest('[data-sound-toggle]')) {
+      return;
+    }
+    this.detachGestureUnlock();
+    if (!this.isEnabled || !this.ambienceWanted) return;
+    this.ensureElements();
+    if (this.ambience && this.ambience.paused) {
+      this.ambience.play().catch(() => {
+        this.attachGestureUnlock();
+      });
+    }
+  };
+
+  private attachGestureUnlock(): void {
+    if (this.unlockAttached || typeof window === 'undefined') return;
+    this.unlockAttached = true;
+    window.addEventListener('pointerdown', this.handleGestureUnlock, { capture: true });
+    window.addEventListener('keydown', this.handleGestureUnlock, { capture: true });
+    window.addEventListener('touchstart', this.handleGestureUnlock, { capture: true });
+  }
+
+  private detachGestureUnlock(): void {
+    if (!this.unlockAttached || typeof window === 'undefined') return;
+    this.unlockAttached = false;
+    window.removeEventListener('pointerdown', this.handleGestureUnlock, { capture: true });
+    window.removeEventListener('keydown', this.handleGestureUnlock, { capture: true });
+    window.removeEventListener('touchstart', this.handleGestureUnlock, { capture: true });
+  }
+
   enable(): void {
     this.isEnabled = true;
     this.preloadAll();
@@ -80,6 +112,7 @@ class EstateAudioController implements AudioController {
   disable(): void {
     this.isEnabled = false;
     this.ambienceWanted = false;
+    this.detachGestureUnlock();
     this.stopAll();
   }
 
@@ -95,7 +128,12 @@ class EstateAudioController implements AudioController {
     if (this.ambience) {
       this.ambience.volume = 0.18;
       if (this.ambience.paused) {
-        this.ambience.play().catch(() => {});
+        this.ambience.play().catch(() => {
+          // Browsers may block unmuted autoplay until first user gesture; retry automatically then.
+          if (this.isEnabled && this.ambienceWanted) {
+            this.attachGestureUnlock();
+          }
+        });
       }
     }
   }
@@ -180,6 +218,7 @@ class EstateAudioController implements AudioController {
   }
 
   stopAll(): void {
+    this.detachGestureUnlock();
     for (const el of [this.ambience, this.whySoSerious, this.scream]) {
       if (!el) continue;
       try {
@@ -200,7 +239,7 @@ export function getAudioController(): AudioController {
       _controller = new EstateAudioController();
     } else {
       _controller = {
-        isEnabled: false,
+        isEnabled: true,
         enable: () => {},
         disable: () => {},
         play: () => {},

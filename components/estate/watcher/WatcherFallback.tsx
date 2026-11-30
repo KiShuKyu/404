@@ -150,7 +150,7 @@ export function WatcherFallback({
           </p>
         </div>
         <div className="watcher-topbar-actions">
-          <button type="button" className="watcher-hud-chip" onClick={onToggleSound}>
+          <button type="button" className="watcher-hud-chip" onClick={onToggleSound} data-sound-toggle="true">
             {soundEnabled ? 'Mute' : 'Unmute'}
           </button>
           {onTry3D && phase === 'EXPLORING' && (

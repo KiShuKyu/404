@@ -21,6 +21,7 @@ export function PersistentControls({
         type="button"
         className="utility-icon-btn"
         onClick={onSoundToggle}
+        data-sound-toggle="true"
         aria-label={soundEnabled ? 'Disable sound' : 'Enable sound (includes brief horror effects)'}
         aria-pressed={soundEnabled}
         title={soundEnabled ? 'Sound on (click to mute)' : 'Sound off (click to enable)'}

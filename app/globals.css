@@ -356,6 +356,27 @@ body {
   display: block;
 }
 
+.bulb-tip-text {
+  position: fixed;
+  top: calc(47vh + clamp(102px, 13.5vw, 156px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9;
+  max-width: 90vw;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: clamp(0.8rem, 1.4vw, 0.92rem);
+  font-weight: 300;
+  letter-spacing: 0.04em;
+  color: rgba(241, 230, 214, 0.58);
+  background: transparent;
+  border: none;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
 .dark-room {
   position: relative;
   z-index: 1;

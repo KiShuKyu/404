@@ -12,8 +12,8 @@ import { Watcher } from './Watcher';
 
 export function EstateExperience() {
   const [state, dispatch] = useReducer(estateReducer, undefined, createInitialState);
-  // Effects are always on; sound remains independently user-controllable.
-  const [soundEnabled, setSoundEnabled] = useState(false);
+  // Effects are always on; sound starts enabled and remains user-toggleable.
+  const [soundEnabled, setSoundEnabled] = useState(true);
   const [pathname, setPathname] = useState('');
   const [visitCount, setVisitCount] = useState(0);
   const [mounted, setMounted] = useState(false);
@@ -26,6 +26,8 @@ export function EstateExperience() {
 
     const count = incrementVisit();
     setVisitCount(count);
+
+    getAudioController().enable();
   }, []);
 
   useEffect(() => {

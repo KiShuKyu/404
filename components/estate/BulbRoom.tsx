@@ -108,8 +108,8 @@ export function BulbRoom({
     onTapBulb();
   }, [calmMode, onTapBulb, soundEnabled]);
 
-  const chargeRatio = Math.min(1, charge / 80);
-  const bulbScale = 1 + tapCount * 0.042;
+  const chargeRatio = Math.min(1, charge / 85);
+  const bulbScale = 1 + tapCount * 0.068;
   // Smoothly animated scale (0.28 -> 1.1) and opacity (0.22 -> 0.95) for the glow moving with the bulb
   const glowScale = 0.28 + chargeRatio * 0.82;
   const glowOpacity = 0.22 + chargeRatio * 0.73;
@@ -178,6 +178,10 @@ export function BulbRoom({
           </div>
         </div>
       </div>
+
+      <p className="bulb-tip-text">
+        Tip: Tap on the bulb to light the screen
+      </p>
     </div>
   );
 }
